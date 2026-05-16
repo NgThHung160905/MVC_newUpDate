@@ -57,6 +57,11 @@
                             ${ERROR}
                         </div>
                     </c:if>
+                    <c:if test="${not empty param.error}">
+                        <div class="alert alert-warning" role="alert">
+                            ${param.error}
+                        </div>
+                    </c:if>
                     <c:if test="${param.registerSuccess == 'true'}">
                         <div class="alert alert-success" role="alert">
                             Đăng ký tài khoản thành công! Vui lòng đăng nhập.

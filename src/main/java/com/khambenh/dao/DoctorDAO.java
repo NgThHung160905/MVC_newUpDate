@@ -11,14 +11,16 @@ import java.util.List;
 
 public class DoctorDAO {
 
+    // Hàm lấy toàn bộ danh sách bác sĩ từ cơ sở dữ liệu
     public List<Doctor> getAll() {
         List<Doctor> list = new ArrayList<>();
+        // Lấy tất cả hồ sơ, sắp xếp theo ngày tạo mới nhất lên đầu
         String sql = "SELECT * FROM DanhsachBacSi ORDER BY DateCreate DESC";
         try (Connection conn = new DBContext().getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                list.add(extractDoctor(rs));
+                list.add(extractDoctor(rs)); // Trích xuất từng dòng dữ liệu thành đối tượng Doctor
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -26,6 +28,7 @@ public class DoctorDAO {
         return list;
     }
 
+    // Hàm lấy thông tin một bác sĩ dựa vào Mã Bác Sĩ (MABACSI)
     public Doctor getById(String id) {
         String sql = "SELECT * FROM DanhsachBacSi WHERE MABACSI = ?";
         try (Connection conn = new DBContext().getConnection();
@@ -42,6 +45,7 @@ public class DoctorDAO {
         return null;
     }
 
+    // Hàm Thêm mới một bác sĩ
     public boolean insert(Doctor d, String userCreate) {
         String sql = "INSERT INTO DanhsachBacSi(MABACSI, TenBacSi, ChuyenKhoa, Sodienthoai, Email, Diachi, UserCreate) VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = new DBContext().getConnection();
@@ -52,14 +56,15 @@ public class DoctorDAO {
             ps.setString(4, d.getPhone());
             ps.setString(5, d.getEmail());
             ps.setString(6, d.getAddress());
-            ps.setString(7, userCreate);
-            return ps.executeUpdate() > 0;
+            ps.setString(7, userCreate); // Người tạo (thường là username của phiên đăng nhập hiện tại)
+            return ps.executeUpdate() > 0; // Trả về true nếu Insert thành công ít nhất 1 dòng
         } catch (Exception e) {
             e.printStackTrace();
         }
         return false;
     }
 
+    // Hàm Cập nhật thông tin bác sĩ
     public boolean update(Doctor d, String userUpdate) {
         String sql = "UPDATE DanhsachBacSi SET TenBacSi=?, ChuyenKhoa=?, Sodienthoai=?, Email=?, Diachi=?, UserUpdate=?, DateUpdate=GETDATE(), Hieuluc=? WHERE MABACSI=?";
         try (Connection conn = new DBContext().getConnection();
@@ -71,7 +76,7 @@ public class DoctorDAO {
             ps.setString(5, d.getAddress());
             ps.setString(6, userUpdate);
             ps.setBoolean(7, d.isActive());
-            ps.setString(8, d.getId());
+            ps.setString(8, d.getId()); // Cập nhật dựa theo Mã (MABACSI)
             return ps.executeUpdate() > 0;
         } catch (Exception e) {
             e.printStackTrace();
@@ -79,9 +84,10 @@ public class DoctorDAO {
         return false;
     }
 
+    // Hàm Xóa bác sĩ (Kỹ thuật Xóa mềm - Soft Delete)
+    // Không dùng lệnh DELETE FROM mà dùng lệnh UPDATE để giữ lại dữ liệu lịch sử
     public boolean delete(String id) {
-        // Soft delete
-        String sql = "UPDATE DanhsachBacSi SET Hieuluc = 0 WHERE MABACSI = ?";
+        String sql = "UPDATE DanhsachBacSi SET Hieuluc = 0 WHERE MABACSI = ?"; // Đặt hiệu lực = 0 (false) để vô hiệu hóa
         try (Connection conn = new DBContext().getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, id);

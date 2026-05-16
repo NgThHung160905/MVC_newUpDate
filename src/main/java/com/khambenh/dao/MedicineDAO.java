@@ -11,8 +11,10 @@ import java.util.List;
 
 public class MedicineDAO {
     
+    // Hàm lấy danh sách toàn bộ Thuốc
     public List<Medicine> getAll() {
         List<Medicine> list = new ArrayList<>();
+        // Truy vấn tất cả danh mục thuốc, sắp xếp theo tên (A-Z)
         String sql = "SELECT * FROM TenThuoc ORDER BY TenThuoc ASC";
         try (Connection conn = new DBContext().getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
@@ -31,6 +33,8 @@ public class MedicineDAO {
         return list;
     }
 
+    // Hàm lấy danh sách các thuốc ĐANG ĐƯỢC BÁN (Hieuluc = 1)
+    // Thường dùng khi kê đơn, không hiển thị các loại thuốc đã ngừng kinh doanh
     public List<Medicine> getAllActive() {
         List<Medicine> list = new ArrayList<>();
         String sql = "SELECT * FROM TenThuoc WHERE Hieuluc = 1 ORDER BY TenThuoc ASC";
@@ -51,6 +55,7 @@ public class MedicineDAO {
         return list;
     }
 
+    // Hàm lấy thông tin chi tiết một loại thuốc theo Mã Thuốc
     public Medicine getById(String id) {
         String sql = "SELECT * FROM TenThuoc WHERE MaThuoc = ?";
         try (Connection conn = new DBContext().getConnection();
@@ -72,6 +77,7 @@ public class MedicineDAO {
         return null;
     }
 
+    // Hàm thêm mới một loại thuốc vào Kho
     public boolean insert(Medicine m, String username) {
         String sql = "INSERT INTO TenThuoc(MaThuoc, TenThuoc, Donvitinh, GiaThuoc, Hieuluc, GhiChu) VALUES (?, ?, ?, ?, ?, ?)";
         try (Connection conn = new DBContext().getConnection();
@@ -87,6 +93,7 @@ public class MedicineDAO {
         return false;
     }
 
+    // Hàm cập nhật thông tin thuốc (Giá, đơn vị, trạng thái)
     public boolean update(Medicine m, String username) {
         String sql = "UPDATE TenThuoc SET TenThuoc = ?, Donvitinh = ?, GiaThuoc = ?, Hieuluc = ?, GhiChu = ? WHERE MaThuoc = ?";
         try (Connection conn = new DBContext().getConnection();
@@ -102,8 +109,9 @@ public class MedicineDAO {
         return false;
     }
 
+    // Hàm Xóa Thuốc khỏi danh mục (Xóa mềm - Soft Delete)
     public boolean delete(String id) {
-        // Soft delete
+        // Cập nhật trạng thái Hieuluc = 0 để ngừng kinh doanh thay vì dùng lệnh DELETE FROM làm mất lịch sử mua bán
         String sql = "UPDATE TenThuoc SET Hieuluc = 0 WHERE MaThuoc = ?";
         try (Connection conn = new DBContext().getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {

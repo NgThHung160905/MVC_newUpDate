@@ -1,6 +1,9 @@
 package com.khambenh.models;
 
-public class User {
+import javax.servlet.http.HttpSessionBindingEvent;
+import javax.servlet.http.HttpSessionBindingListener;
+
+public class User implements HttpSessionBindingListener {
     private int userID;
     private String username;
     private String password;
@@ -39,5 +42,21 @@ public class User {
     @Override
     public String toString() {
         return "User{" + "userID=" + userID + ", username=" + username + ", fullname=" + fullname + ", roleName=" + roleName + '}';
+    }
+
+    @Override
+    public void valueBound(HttpSessionBindingEvent event) {
+        // Tự động được gọi khi session.setAttribute("LOGIN_USER", user)
+    }
+
+    @Override
+    public void valueUnbound(HttpSessionBindingEvent event) {
+        // Tự động được gọi khi session.removeAttribute, session.invalidate() hoặc hết hạn 30 phút
+        try {
+            java.util.Map<String, String> activeUsers = (java.util.Map<String, String>) event.getSession().getServletContext().getAttribute("activeUsers");
+            if (activeUsers != null && this.username != null) {
+                activeUsers.remove(this.username);
+            }
+        } catch (Exception e) {}
     }
 }

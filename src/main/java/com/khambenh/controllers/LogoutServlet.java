@@ -12,10 +12,14 @@ import java.io.IOException;
 public class LogoutServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        // Lấy phiên làm việc hiện tại (nếu có, false = không tạo mới nếu chưa có)
         HttpSession session = request.getSession(false);
         if (session != null) {
+            // Hủy toàn bộ phiên làm việc. 
+            // Lệnh này cũng sẽ tự động gọi hàm valueUnbound trong User.java để xóa tài khoản khỏi danh sách activeUsers
             session.invalidate();
         }
+        // Chuyển hướng người dùng về trang đăng nhập
         response.sendRedirect(request.getContextPath() + "/login");
     }
 }
